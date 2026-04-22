@@ -1,0 +1,64 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Create Account</mat-card-title>
+      <mat-card-subtitle>Join FinanceFlow Tracker today.</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+          @if (emailCtrl.hasError('required')) {
+            <mat-error>Email is required.</mat-error>
+          }
+          @if (emailCtrl.hasError('pattern')) {
+            <mat-error>Valid email is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" />
+          @if (passCtrl.hasError('required')) {
+            <mat-error>Password is required.</mat-error>
+          }
+          @if (passCtrl.hasError('minlength')) {
+            <mat-error>Must be at least 6 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput type="password" formControlName="confirmPassword" />
+          @if (form.hasError('mismatch') && confirmCtrl.touched) {
+            <mat-error>Passwords do not match.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (errorMsg) {
+          <div class="error-alert">{{ errorMsg }}</div>
+        }
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="full-width"
+          [disabled]="loading"
+        >
+          @if (loading) {
+            Signing Up...
+          } @else {
+            Sign Up
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <p>Already have an account? <a routerLink="/login">Log in here</a></p>
+    </mat-card-actions>
+  </mat-card>
+</div>

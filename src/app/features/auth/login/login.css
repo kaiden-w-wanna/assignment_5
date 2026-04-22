@@ -1,0 +1,130 @@
+/* Centers the card perfectly on the screen */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* The Discord-style Matte Card */
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  background-color: #2b2d31 !important; /* Discord's darker secondary background */
+  color: #f2f3f5 !important;
+  padding: 32px 24px;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.24);
+}
+
+/* Center the Header and Titles */
+mat-card-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  margin-bottom: 24px !important;
+}
+
+mat-card-title {
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  color: #f2f3f5;
+  margin-bottom: 8px !important;
+}
+
+mat-card-subtitle {
+  color: #b5bac1 !important;
+  font-size: 15px;
+}
+
+/* Ensure inputs take up full width */
+.full-width {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* Discord "Blurple" Primary Button */
+button[mat-flat-button] {
+  background-color: #5865f2 !important;
+  color: white !important;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 24px 0 !important; /* Makes the button chunky */
+  border-radius: 4px !important;
+  margin-top: 8px;
+  transition: background-color 0.2s ease;
+}
+
+button[mat-flat-button]:hover {
+  background-color: #4752c4 !important; /* Darker blurple on hover */
+}
+
+/* Footer / Link area styling - CENTERED */
+mat-card-actions {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100%;
+  padding: 0 !important;
+  margin-top: 16px !important;
+}
+
+mat-card-actions p {
+  color: #b5bac1;
+  font-size: 14px;
+  margin: 0;
+}
+
+mat-card-actions a {
+  color: #00a8fc; /* Discord's bright link blue */
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 5px;
+}
+
+mat-card-actions a:hover {
+  text-decoration: underline;
+}
+
+/* Error Alert text */
+.error-alert {
+  color: #fa777c;
+  background-color: rgba(250, 119, 124, 0.1);
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* --- MATERIAL OVERRIDES --- */
+
+/* Fixes the dark text you type into the box - LEFT ALIGNED */
+::ng-deep .mat-mdc-input-element {
+  color: #f2f3f5 !important;
+  text-align: left !important;
+}
+
+/* Fixes the floating labels - LEFT ALIGNED */
+::ng-deep .mdc-floating-label {
+  color: #b5bac1 !important;
+  text-align: left !important;
+}
+
+/* Gives the input boxes that dark, matte Discord background */
+::ng-deep .mat-mdc-form-field-flex {
+  background-color: #1e1f22 !important; /* Very dark grey for the input background */
+  border-radius: 4px;
+}
+
+/* Hides the default light-theme outline border */
+::ng-deep .mdc-notched-outline * {
+  border-color: transparent !important;
+}
+
+/* Fixes the text color of the error messages (like "Valid email is required") */
+::ng-deep .mat-mdc-form-field-error {
+  color: #fa777c !important;
+  text-align: left !important;
+  width: 100%;
+  display: block;
+}

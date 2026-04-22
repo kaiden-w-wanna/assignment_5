@@ -1,0 +1,53 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Welcome Back</mat-card-title>
+      <mat-card-subtitle>Log in to FinanceFlow Tracker</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="name@domain.com" />
+          @if (emailCtrl.hasError('required')) {
+            <mat-error>Email is required.</mat-error>
+          }
+          @if (emailCtrl.hasError('pattern')) {
+            <mat-error>Please enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" />
+          @if (passCtrl.hasError('required')) {
+            <mat-error>Password is required.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (errorMsg) {
+          <div class="error-alert">{{ errorMsg }}</div>
+        }
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="full-width"
+          [disabled]="loading"
+        >
+          @if (loading) {
+            Logging in...
+          } @else {
+            Log In
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <p>Don't have an account? <a routerLink="/register">Sign up here</a></p>
+    </mat-card-actions>
+  </mat-card>
+</div>

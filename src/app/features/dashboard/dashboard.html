@@ -1,0 +1,316 @@
+<!-- Top Navbar -->
+<header class="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon">💳</span>
+    <span class="brand-text">FinanceFlow Tracker</span>
+  </div>
+  <nav class="navbar-links">
+    <a routerLink="/dashboard" class="nav-link active">Dashboard</a>
+    <span class="nav-sep">|</span>
+    <a routerLink="/settings" class="nav-link">Settings</a>
+    <span class="nav-sep">|</span>
+    <button class="nav-logout" (click)="logout()">
+      <span class="logout-icon">👤</span> Logout
+    </button>
+  </nav>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+  @if (loading()) {
+    <div class="loading-screen">
+      <div class="spinner"></div>
+      <p>Loading your finances...</p>
+    </div>
+  } @else {
+    <!-- Summary Cards Row -->
+    <div class="summary-row">
+      <div class="summary-card balance-card">
+        <div class="card-label">Total Balance</div>
+        <div class="card-value">{{ formatCurrency(totalBalance()) }}</div>
+      </div>
+      <div class="summary-card income-card">
+        <div class="card-label">Monthly Income</div>
+        <div class="card-value income-val">+{{ formatCurrency(monthlyIncome()) }}</div>
+      </div>
+      <div class="summary-card expense-card">
+        <div class="card-label">Monthly Expenses</div>
+        <div class="card-value expense-val">-{{ formatCurrency(monthlyExpenses()) }}</div>
+      </div>
+    </div>
+
+    <!-- Middle Row: Analytics + Transaction History -->
+    <div class="middle-row">
+      <!-- Left Column: Analytics Overview + Budget Alerts -->
+      <div class="left-col">
+        <div class="panel analytics-panel">
+          <h3 class="panel-title">Analytics Overview</h3>
+          @if (chartSegments().length === 0) {
+            <div class="chart-empty">
+              <div class="empty-circle"></div>
+              <p>No expenses this month</p>
+            </div>
+          } @else {
+            <div class="chart-container">
+              <svg viewBox="0 0 200 200" class="pie-chart">
+                @for (seg of chartSegments(); track seg.label) {
+                  <path
+                    [attr.d]="getPieSegmentPath(seg.percent, seg.offset)"
+                    [attr.fill]="seg.color"
+                    [class.hovered]="hoveredSegment() === seg.label"
+                    (mouseenter)="hoveredSegment.set(seg.label)"
+                    (mouseleave)="hoveredSegment.set(null)"
+                    class="pie-slice"
+                  />
+                }
+                <circle cx="100" cy="100" r="45" class="pie-hole" />
+                @if (hoveredSegment()) {
+                  <text x="100" y="96" text-anchor="middle" class="pie-label-main">
+                    {{ hoveredSegment() }}
+                  </text>
+                  <text x="100" y="112" text-anchor="middle" class="pie-label-sub">
+                    {{ formatCurrency(getSegmentValue(hoveredSegment()!)) }}
+                  </text>
+                }
+              </svg>
+              <div class="chart-legend">
+                @for (seg of chartSegments(); track seg.label) {
+                  <div class="legend-item">
+                    <span class="legend-dot" [style.background]="seg.color"></span>
+                    <span class="legend-label">{{ seg.label }}</span>
+                    <span class="legend-pct">{{ seg.percent | number: '1.0-0' }}%</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Budget Alerts -->
+        <div class="panel budget-panel">
+          <h3 class="panel-title">Budget Alerts</h3>
+          @if (budgetAlerts().length === 0) {
+            <p class="empty-text">
+              No budget limits set. <a routerLink="/settings">Set them in Settings.</a>
+            </p>
+          } @else {
+            @for (alert of budgetAlerts(); track alert.category) {
+              <div class="alert-item" [class]="'alert-' + alert.status">
+                <div class="alert-header">
+                  <span class="alert-icon">
+                    {{ alert.status === 'over' ? '🚨' : alert.status === 'near' ? '⚠️' : '✅' }}
+                  </span>
+                  <span class="alert-label"
+                    >{{ alert.category }}: {{ formatCurrency(alert.used) }} /
+                    {{ formatCurrency(alert.limit) }}</span
+                  >
+                  <span class="alert-badge">{{
+                    alert.status === 'over'
+                      ? 'Over Budget!'
+                      : alert.status === 'near'
+                        ? 'Near Limit'
+                        : 'On Track'
+                  }}</span>
+                </div>
+                <div class="alert-bar-bg">
+                  <div
+                    class="alert-bar-fill"
+                    [style.width.%]="alert.pct > 100 ? 100 : alert.pct"
+                    [class]="'fill-' + alert.status"
+                  ></div>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Right Column: Transaction History -->
+      <div class="right-col">
+        <div class="panel transactions-panel">
+          <div class="txn-header">
+            <h3 class="panel-title">Transaction History</h3>
+            <button class="add-btn" (click)="openAddModal()">+ New Transaction</button>
+          </div>
+
+          <!-- Filters -->
+          <div class="filters-row">
+            <div class="filter-group">
+              <label>📅 Date Range</label>
+              <div class="date-range">
+                <input
+                  type="date"
+                  class="filter-input"
+                  [value]="filterDateFrom()"
+                  (change)="onDateFromChange($any($event.target).value)"
+                  placeholder="From"
+                />
+                <span>—</span>
+                <input
+                  type="date"
+                  class="filter-input"
+                  [value]="filterDateTo()"
+                  (change)="onDateToChange($any($event.target).value)"
+                  placeholder="To"
+                />
+              </div>
+            </div>
+            <div class="filter-group">
+              <label>🏷️ Category</label>
+              <select
+                class="filter-input"
+                [value]="filterCategory()"
+                (change)="onCategoryFilterChange($any($event.target).value)"
+              >
+                <option value="">All</option>
+                @for (cat of categories(); track cat.id) {
+                  <option [value]="cat.name">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>💲 Amount Range</label>
+              <div class="amount-range">
+                <input
+                  type="number"
+                  class="filter-input"
+                  placeholder="Min"
+                  (change)="onAmountMinChange($any($event.target).value)"
+                />
+                <span>—</span>
+                <input
+                  type="number"
+                  class="filter-input"
+                  placeholder="Max"
+                  (change)="onAmountMaxChange($any($event.target).value)"
+                />
+              </div>
+            </div>
+            <button class="clear-btn" (click)="clearFilters()">✕ Clear</button>
+          </div>
+
+          <!-- Transactions Table -->
+          <div class="txn-table-wrapper">
+            <table class="txn-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Note</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (filteredTransactions().length === 0) {
+                  <tr>
+                    <td colspan="5" class="empty-row">No transactions found.</td>
+                  </tr>
+                } @else {
+                  @for (t of filteredTransactions(); track trackById($index, t)) {
+                    <tr
+                      class="txn-row"
+                      [class.income-row]="t.type === 'income'"
+                      [class.expense-row]="t.type === 'expense'"
+                    >
+                      <td class="txn-date">{{ formatDate(t.date) }}</td>
+                      <td class="txn-category">
+                        <span class="cat-icon">{{ getCategoryIcon(t.category) }}</span>
+                        {{ t.category }}
+                      </td>
+                      <td class="txn-note">{{ t.notes || t.title }}</td>
+                      <td
+                        class="txn-amount"
+                        [class.pos]="t.type === 'income'"
+                        [class.neg]="t.type === 'expense'"
+                      >
+                        {{ t.type === 'income' ? '+' : '-' }}{{ formatCurrency(t.amount) }}
+                      </td>
+                      <td class="txn-actions">
+                        <button class="action-btn edit-btn" (click)="openEditModal(t)">Edit</button>
+                        <button class="action-btn del-btn" (click)="deleteTransaction(t)">
+                          Del
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</main>
+
+<!-- Transaction Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingTransaction() ? 'Edit Transaction' : 'New Transaction' }}</h3>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+
+      @if (modalError()) {
+        <div class="modal-error">{{ modalError() }}</div>
+      }
+
+      <form [formGroup]="transactionForm" (ngSubmit)="saveTransaction()" class="modal-form">
+        <div class="form-row">
+          <label>Title</label>
+          <input class="form-input" formControlName="title" placeholder="e.g. Grocery Run" />
+        </div>
+        <div class="form-row two-col">
+          <div>
+            <label>Amount ($)</label>
+            <input
+              class="form-input"
+              type="number"
+              formControlName="amount"
+              min="0.01"
+              step="0.01"
+            />
+          </div>
+          <div>
+            <label>Type</label>
+            <select class="form-input" formControlName="type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div>
+            <label>Category</label>
+            <select class="form-input" formControlName="category">
+              <option value="">Select...</option>
+              @for (cat of categories(); track cat.id) {
+                <option [value]="cat.name">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label>Date</label>
+            <input class="form-input" type="date" formControlName="date" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <input class="form-input" formControlName="notes" placeholder="Optional note..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" (click)="closeModal()">Cancel</button>
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="transactionForm.invalid || modalSaving()"
+          >
+            {{ modalSaving() ? 'Saving...' : editingTransaction() ? 'Update' : 'Add Transaction' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,191 @@
+<!-- Navbar -->
+<header class="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon">💳</span>
+    <span class="brand-text">FinanceFlow Tracker</span>
+  </div>
+  <nav class="navbar-links">
+    <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+    <span class="nav-sep">|</span>
+    <a routerLink="/settings" class="nav-link active">Settings</a>
+    <span class="nav-sep">|</span>
+    <button class="nav-logout" (click)="logout()"><span>👤</span> Logout</button>
+  </nav>
+</header>
+
+<main class="settings-main">
+  @if (loading()) {
+    <div class="loading-screen">
+      <div class="spinner"></div>
+      <p>Loading your settings...</p>
+    </div>
+  } @else {
+    <div class="settings-card">
+      <!-- Status Messages -->
+      @if (successMsg()) {
+        <div class="alert-success">✓ {{ successMsg() }}</div>
+      }
+      @if (errorMsg()) {
+        <div class="alert-error">✕ {{ errorMsg() }}</div>
+      }
+
+      <!-- Tab Headers -->
+      <div class="tab-headers">
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'account'"
+          (click)="setTab('account')"
+        >
+          Account Info
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'categories'"
+          (click)="setTab('categories')"
+        >
+          Categories &amp; Budgets
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'preferences'"
+          (click)="setTab('preferences')"
+        >
+          Preferences
+        </button>
+      </div>
+
+      <!-- ======= ACCOUNT INFO TAB ======= -->
+      @if (activeTab() === 'account') {
+        <div class="tab-content">
+          <h3 class="section-title">Your Profile</h3>
+          <p class="section-sub">Update how your name appears in the app.</p>
+
+          <form [formGroup]="accountForm" (ngSubmit)="saveAccount()" class="settings-form">
+            <div class="form-row">
+              <label>Display Name</label>
+              <input class="form-input" formControlName="displayName" placeholder="Your name" />
+            </div>
+            <div class="form-row">
+              <label>Email Address</label>
+              <input
+                class="form-input disabled"
+                formControlName="email"
+                placeholder="your@email.com"
+              />
+              <span class="field-note">Email cannot be changed here.</span>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="save-btn" [disabled]="accountForm.invalid || saving()">
+                {{ saving() ? 'Saving...' : 'Save Changes' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- ======= CATEGORIES & BUDGETS TAB ======= -->
+      @if (activeTab() === 'categories') {
+        <div class="tab-content">
+          <h3 class="section-title">Manage Your Tracking Categories</h3>
+          <p class="section-sub">Add custom categories and set monthly budget limits.</p>
+
+          @if (categoryError()) {
+            <div class="alert-error">{{ categoryError() }}</div>
+          }
+
+          <!-- Add / Edit Form -->
+          <form [formGroup]="categoryForm" class="cat-form">
+            <input class="form-input" formControlName="name" placeholder="Category Name" />
+            <select class="form-input icon-select" formControlName="icon">
+              @for (ico of icons; track ico.value) {
+                <option [value]="ico.value">{{ ico.value }} {{ ico.label }}</option>
+              }
+            </select>
+            <select class="form-input" formControlName="type">
+              <option value="expense">(+) Expense</option>
+              <option value="income">( ) Income</option>
+            </select>
+            <input
+              class="form-input budget-input"
+              type="number"
+              formControlName="budgetLimit"
+              placeholder="Budget $"
+              min="0"
+            />
+            @if (editingCategoryId()) {
+              <button
+                type="button"
+                class="save-btn small"
+                (click)="saveEditCategory()"
+                [disabled]="categorySaving()"
+              >
+                {{ categorySaving() ? '...' : 'Update' }}
+              </button>
+              <button type="button" class="cancel-btn small" (click)="cancelEdit()">Cancel</button>
+            } @else {
+              <button
+                type="button"
+                class="add-cat-btn"
+                (click)="addCategory()"
+                [disabled]="categoryForm.invalid || categorySaving()"
+              >
+                {{ categorySaving() ? '...' : 'Add Category' }}
+              </button>
+            }
+          </form>
+
+          <!-- Current Categories List -->
+          <h4 class="subsection-title">Current Categories &amp; Budget Limits</h4>
+
+          @if (categories().length === 0) {
+            <p class="empty-text">No categories yet. Add one above!</p>
+          } @else {
+            <div class="cat-list">
+              @for (cat of categories(); track cat.id) {
+                <div class="cat-row">
+                  <span class="cat-icon-big">{{ cat.icon }}</span>
+                  <span class="cat-name">{{ cat.name }}</span>
+                  <span
+                    class="cat-type-badge"
+                    [class]="cat.type === 'income' ? 'income-badge' : 'expense-badge'"
+                  >
+                    [ {{ cat.type === 'income' ? 'Income' : 'Expense' }} ]
+                  </span>
+                  <span class="cat-budget">
+                    Budget Limit: [
+                    {{ getBudgetLimit(cat.name) > 0 ? '$' + getBudgetLimit(cat.name) : 'N/A' }} ]
+                  </span>
+                  <div class="cat-actions">
+                    <button class="action-btn edit-btn" (click)="startEditCategory(cat)">
+                      Edit
+                    </button>
+                    <button class="action-btn del-btn" (click)="deleteCategory(cat)">Delete</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ======= PREFERENCES TAB ======= -->
+      @if (activeTab() === 'preferences') {
+        <div class="tab-content">
+          <h3 class="section-title">App Preferences</h3>
+          <p class="section-sub">Customise your experience.</p>
+          <div class="pref-item">
+            <span class="pref-label">🎨 Theme</span>
+            <span class="pref-value">Dark (Discord Style)</span>
+          </div>
+          <div class="pref-item">
+            <span class="pref-label">💵 Currency</span>
+            <span class="pref-value">USD — $</span>
+          </div>
+          <p class="section-sub" style="margin-top: 20px; font-style: italic">
+            More preference options coming soon.
+          </p>
+        </div>
+      }
+    </div>
+  }
+</main>
